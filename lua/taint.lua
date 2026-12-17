@@ -27,14 +27,17 @@ vim.api.nvim_set_hl(M.ns, taint.virt_text, {fg = "#306090", default = true})
 -- a given node is that type.
 ---@param type string
 ---@return fun(node: TSNode): boolean
+---@nodiscard
 local function node_is_type(type)
     return function(node)
         return node:type() == type
     end
 end
 
+-- Predicate function that returns true if the given node is an identifier.
 ---@param node TSNode
 ---@return boolean
+---@nodiscard
 local function node_is_identifier(node)
     return node_is_type("identifier")(node)
 end
@@ -63,10 +66,12 @@ local function extmark(node, type, virtual_text)
     return vim.api.nvim_buf_set_extmark(0, M.ns, start_row, start_col, extmark_opts)
 end
 
+-- For a given node, get a list of all its child nodes (recursively) that are
+-- of a given type.
 ---@param node TSNode
 ---@param types string[]
 ---@param descendants TSNode[]?
----@return TSNode[]
+---@return TSNode[] descendants
 local function descendants_of_types(node, types, descendants)
     descendants = descendants or {}
 
@@ -81,7 +86,7 @@ local function descendants_of_types(node, types, descendants)
     return descendants
 end
 
--- Query for references, scopes and definitions.
+-- Query for scopes and definitions.
 ---@param root TSNode
 ---@param language string
 ---@return Captures
@@ -169,11 +174,11 @@ local function defining_scope(node, scope_definitions_map)
     return nil, nil
 end
 
--- For a given scope node, find all assignments within it.
+-- For a given scope node, find all nodes of type in types within it.
 ---@param node TSNode
 ---@param types string[]
 ---@param accumulator TSNode[]?
----@return TSNode[] assignments
+---@return TSNode[] nodes Nodes whose type is in types
 local function node_types_in_scope(node, types, accumulator)
     accumulator = accumulator or {}
 
