@@ -219,7 +219,10 @@ local function assignees_and_inputs(node, scope, definition, definitions_in_scop
                         for identifier in (
                             vim.iter(
                                 descendants_of_types(right_child, {"identifier"})
-                            ):filter(function(x) return not node:equal(x) end) --[[@as fun(): TSNode]]
+                            ):filter(function(x)
+                                ---@cast x TSNode
+                                return not node:equal(x)
+                            end) --[[@as fun(): TSNode]]
                         ) do
                             extmark(identifier, taint.input,
                                     vim.treesitter.get_node_text(node, 0) .. "<-" ..  vim.treesitter.get_node_text(identifier, 0))
